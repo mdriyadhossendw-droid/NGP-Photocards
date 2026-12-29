@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ফটোকার্ড স্টুডিও প্রো</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Kalpurush';
+      src: url('https://jsdelivr.net') format('woff2'),
+           url('https://jsdelivr.net') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+      padding-bottom: 50px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      gap: 4px;
+      height: 42px;
+    }
+    .brand { font-size: 13px; font-weight: 700; color: #f59e0b; white-space: nowrap; }
+    .top-actions { display: flex; gap: 3px; align-items: center; }
+    .btn {
+      border: none;
+      padding: 5px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .btn-dark { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-green { background: #10b981; color: #fff; }
+
+    /* Fixed/Sticky Large Preview Area */
+    .preview-wrapper {
+      width: 100%;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #05080f;
+      position: sticky;
+      top: 42px;
+      z-index: 80;
+      border-bottom: 1px solid #1f2937;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+    }
+    .card-frame {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      background-color: #1e293b;
+      background-image: linear-gradient(45deg, #161e2e 25%, transparent 25%), linear-gradient(-45deg, #161e2e 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #161e2e 75%), linear-gradient(-45deg, transparent 75%, #161e2e 75%);
+      background-size: 16px 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Section 1: Topic Image */
+    .topic-section {
+      width: 100%;
+      height: 54%;
+      background: rgba(35, 45, 63, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    #topicImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1) translate(0px, 0px);
+    }
+    .topic-placeholder { color: #94a3b8; font-size: 12px; pointer-events: none; }
+
+    /* Logo */
+    #logoContainer {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 56px;
+      z-index: 35;
+    }
+    #logoImg { width: 100%; height: auto; object-fit: contain; }
+
+    /* Floating Date Badge (Always on Top of Every Section) */
+    .date-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 45;
+      background: #eab308;
+      color: #111827;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 4px 14px;
+      border-radius: 5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Section 2: Headline Content */
+    .content-section {
+      flex: 1;
+      width: 100%;
+      background: rgba(91, 9, 9, 1);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 10px 6px;
+      text-align: center;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .pattern-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.15;
+      background-size: 20px 20px;
+    }
+    #customBgImgLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.3;
+      display: none;
+      transform: scale(1) translate(0px, 0px);
+    }
+    .headline-box {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+    #headlineText {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.32;
+      word-wrap: break-word;
+    }
+
+    /* Section 3: Social Bar */
+    .social-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(59, 4, 4, 0.95);
+      padding: 0 8px;
+      font-size: 9px;
+      color: #f1f5f9;
+      gap: 4px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+    .social-bar span {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .social-bar span:first-child { text-align: left; }
+    .social-bar span:nth-child(2) { text-align: center; }
+    .social-bar span:last-child { text-align: right; }
+
+    /* Section 4: Footer / Ad Banner */
+    .ad-section {
+      width: 100%;
+      height: 12%;
+      background: rgba(255, 255, 255, 1);
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 10;
+      margin: 0 auto;
+    }
+    #adImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      transform: scale(1) translate(0px, 0px);
+    }
+    #adTextOverlay {
+      position: relative;
+      z-index: 5;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 8px;
+    }
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+    }
+    .tab-btn {
+      padding: 10px 3px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: #f59e0b;
+      border-bottom-color: #f59e0b;
+      background: #161f33;
+    }
+
+    /* Panels & Form Controls */
+    .panel { display: none; padding: 12px; max-width: 100%; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; width: 100%; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+    .form-group { margin-bottom: 9px; width: 100%; min-width: 0; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    label span.val { color: #f59e0b; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #111827;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    .file-box {
+      position: relative;
+      width: 100%;
+      background: #111827;
+      border: 1px dashed #475569;
+      border-radius: 6px;
+      padding: 8px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .file-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: #f59e0b; }
+    input[type="color"] {
+      width: 100%;
+      height: 30px;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      background: #111827;
+      padding: 2px;
+    }
+    .sec-card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 12px;
+      color: #f59e0b;
+      font-weight: 700;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 4px;
+    }
+    .style-toggles {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      background: #f59e0b;
+      color: #090d16;
+      border-color: #f59e0b;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 120;
+      padding: 14px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.active { display: flex; }
+    .modal-tip { color: #facc15; font-size: 12px; text-align: center; margin-bottom: 10px; font-weight: 600; }
+    .modal-img-wrap {
+      width: 100%;
+      max-width: 350px;
+      max-height: 65vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+    #generatedImage { width: 100%; height: auto; max-height: 65vh; object-fit: contain; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+    #cropCanvas { max-width: 100%; max-height: 55vh; border: 1px solid #475569; touch-action: none; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <div class="topbar">
+    <div class="brand">ফটোকার্ড স্টুডিও</div>
+    <div class="top-actions">
+      <button class="btn btn-dark" onclick="undo()">↶</button>
+      <button class="btn btn-dark" onclick="redo()">↷</button>
+      <button class="btn btn-blue" onclick="saveAsDefault()">💾 ডিফল্ট</button>
+      <button class="btn btn-amber" onclick="loadDefault()">🔄 রিসেট</button>
+      <button class="btn btn-green" onclick="downloadCard()">⬇ ডাউনলোড</button>
+    </div>
+  </div>
+
+  <!-- Fixed/Sticky Preview Panel -->
+  <div class="preview-wrapper">
+    <div class="card-frame" id="photocard">
+      <!-- Channel Logo -->
+      <div id="logoContainer"><img id="logoImg" src="" alt="" style="display:none;" /></div>
+
+      <!-- Floating Date Badge (Outside content-section so it floats above ALL sections) -->
+      <div class="date-badge" id="dateBadge">২৯ ডিসেম্বর ২০২৬</div>
+      
+      <!-- 1. Topic Image Section -->
+      <div class="topic-section" id="topicSection">
+        <span class="topic-placeholder" id="topicPlaceholder">টপিকের ছবি এখানে দেখাবে</span>
+        <img id="topicImg" src="" alt="" style="display:none;" />
+      </div>
+
+      <!-- 2. Headline & Content Section -->
+      <div class="content-section" id="contentSection">
+        <div class="pattern-layer" id="patternLayer"></div>
+        <img id="customBgImgLayer" src="" alt="" />
+        <div class="headline-box" id="headlineBox">
+          <div id="headlineText">এখানে আপনার সংবাদের প্রধান শিরোনাম লিখুন</div>
+        </div>
+      </div>
+
+      <!-- 3. Social Bar Section -->
+      <div class="social-bar" id="socialBar">
+        <span id="socialLeft">https://narayanganjpulse.com</span>
+        <span id="socialMid">&lt;&lt; বিস্তারিত কমেন্টে &gt;&gt;</span>
+        <span id="socialRight">https://fb.com</span>
+      </div>
+
+      <!-- 4. Footer / Ad Section -->
+      <div class="ad-section" id="adSection">
+        <span id="adTextOverlay">বিজ্ঞাপন / ফুটার ব্যানার</span>
+        <img id="adImg" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">১. ছবি ও লেখা</button>
+    <button class="tab-btn" onclick="switchTab(1)">২. সেকশন ও বর্ডার</button>
+    <button class="tab-btn" onclick="switchTab(2)">৩. ফন্ট ও প্যাটার্ন</button>
+    <button class="tab-btn" onclick="switchTab(3)">৪. সাইজ ও মুভ</button>
+  </div>
+  <!-- TAB 1: Images, Cropper & Text -->
+  <div class="panel active" id="panel0">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>লোগো আপলোড</label>
+        <div class="file-box">📁 লোগো বাছাই করুন<input type="file" accept="image/*" onchange="loadImage(event, 'logoImg', 'logoContainer')" /></div>
+      </div>
+      <div class="form-group">
+        <label>টপিকের ছবি আপলোড</label>
+        <div class="file-box">🖼️ ছবি বাছাই করুন<input type="file" accept="image/*" onchange="loadTopicWithCropOption(event)" /></div>
+      </div>
+    </div>
+
+    <div class="form-group" id="cropTriggerBox" style="display:none;">
+      <button class="btn btn-amber" style="width:100%; justify-content:center; padding:8px; font-size:12px;" onclick="openCropModal()">✂ আপলোড করা ছবিটি ক্রপ (Crop) করুন</button>
+    </div>
+
+    <div class="form-group">
+      <label>তারিখ (ডেট)</label>
+      <input type="text" id="inDate" value="২৯ ডিসেম্বর ২০২৬" oninput="updateCard()" />
+    </div>
+
+    <div class="form-group">
+      <label>সংবাদের শিরোনাম</label>
+      <textarea id="inHeadline" oninput="updateCard()">এখানে আপনার সংবাদের প্রধান শিরোনাম লিখুন</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>সোশ্যাল মিডিয়া ও বিস্তারিত কমেন্ট</label>
+      <div class="grid-3">
+        <input type="text" id="inSocLeft" value="https://narayanganjpulse.com" oninput="updateCard()" />
+        <input type="text" id="inSocMid" value="<< বিস্তারিত কমেন্টে >>" oninput="updateCard()" />
+        <input type="text" id="inSocRight" value="https://fb.com" oninput="updateCard()" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>বিজ্ঞাপন ব্যানার ছবি</label>
+        <div class="file-box">📢 ব্যানার ছবি বাছাই<input type="file" accept="image/*" onchange="loadImage(event, 'adImg', 'adTextOverlay')" /></div>
+      </div>
+      <div class="form-group">
+        <label>ফুটার লেখা (যদি ছবি না দেন)</label>
+        <input type="text" id="inAdText" value="বিজ্ঞাপন / ফুটার ব্যানার" oninput="updateCard()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 4 Sections Independent Borders (Top, Bottom, Left, Right) & Opacity -->
+  <div class="panel" id="panel1">
+    <!-- Section 1: Topic Image -->
+    <div class="sec-card">
+      <div class="sec-title">১. টপিক ছবি সেকশন (ব্যাকগ্রাউন্ড ও ৪ সাইড বর্ডার)</div>
+      <div class="grid-3">
+        <div class="form-group"><label>ব্যাকগ্রাউন্ড</label><input type="color" id="s1Bg" value="#232d3f" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যাকঃ স্বচ্ছতা <span class="val" id="vs1Op">100%</span></label><input type="range" id="s1Op" min="0" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বর্ডার রং</label><input type="color" id="s1BCol" value="#eab308" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>বর্ডারের স্বচ্ছতা (Opacity) <span class="val" id="vs1BOp">100%</span></label><input type="range" id="s1BOp" min="0" max="100" value="100" oninput="updateCard()" /></div>
+      <div class="grid-4">
+        <div class="form-group"><label>Top <span class="val" id="vs1BT">0</span></label><input type="range" id="s1BT" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Bottom <span class="val" id="vs1BB">0</span></label><input type="range" id="s1BB" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Left <span class="val" id="vs1BL">0</span></label><input type="range" id="s1BL" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Right <span class="val" id="vs1BR">0</span></label><input type="range" id="s1BR" min="0" max="15" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- Section 2: Headline Section -->
+    <div class="sec-card">
+      <div class="sec-title">২. শিরোনাম সেকশন (ব্যাকগ্রাউন্ড ও ৪ সাইড বর্ডার)</div>
+      <div class="grid-3">
+        <div class="form-group"><label>ব্যাকগ্রাউন্ড</label><input type="color" id="s2Bg" value="#5b0909" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যাকঃ স্বচ্ছতা <span class="val" id="vs2Op">100%</span></label><input type="range" id="s2Op" min="0" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বর্ডার রং</label><input type="color" id="s2BCol" value="#ffffff" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>বর্ডারের স্বচ্ছতা (Opacity) <span class="val" id="vs2BOp">100%</span></label><input type="range" id="s2BOp" min="0" max="100" value="100" oninput="updateCard()" /></div>
+      <div class="grid-4">
+        <div class="form-group"><label>Top <span class="val" id="vs2BT">0</span></label><input type="range" id="s2BT" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Bottom <span class="val" id="vs2BB">0</span></label><input type="range" id="s2BB" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Left <span class="val" id="vs2BL">0</span></label><input type="range" id="s2BL" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Right <span class="val" id="vs2BR">0</span></label><input type="range" id="s2BR" min="0" max="15" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- Section 3: Social Bar Section -->
+    <div class="sec-card">
+      <div class="sec-title">৩. সোশ্যাল বার সেকশন (ব্যাকগ্রাউন্ড ও ৪ সাইড বর্ডার)</div>
+      <div class="grid-3">
+        <div class="form-group"><label>ব্যাকগ্রাউন্ড</label><input type="color" id="s3Bg" value="#3b0404" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যাকঃ স্বচ্ছতা <span class="val" id="vs3Op">95%</span></label><input type="range" id="s3Op" min="0" max="100" value="95" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বর্ডার রং</label><input type="color" id="s3BCol" value="#ffffff" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>বর্ডারের স্বচ্ছতা (Opacity) <span class="val" id="vs3BOp">40%</span></label><input type="range" id="s3BOp" min="0" max="100" value="40" oninput="updateCard()" /></div>
+      <div class="grid-4">
+        <div class="form-group"><label>Top <span class="val" id="vs3BT">1</span></label><input type="range" id="s3BT" min="0" max="12" value="1" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Bottom <span class="val" id="vs3BB">0</span></label><input type="range" id="s3BB" min="0" max="12" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Left <span class="val" id="vs3BL">0</span></label><input type="range" id="s3BL" min="0" max="12" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Right <span class="val" id="vs3BR">0</span></label><input type="range" id="s3BR" min="0" max="12" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- Section 4: Footer / Ad Section -->
+    <div class="sec-card">
+      <div class="sec-title">৪. ফুটার / বিজ্ঞাপন সেকশন (ব্যাকগ্রাউন্ড ও ৪ সাইড বর্ডার)</div>
+      <div class="grid-3">
+        <div class="form-group"><label>ব্যাকগ্রাউন্ড</label><input type="color" id="s4Bg" value="#ffffff" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যাকঃ স্বচ্ছতা <span class="val" id="vs4Op">100%</span></label><input type="range" id="s4Op" min="0" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বর্ডার রং</label><input type="color" id="s4BCol" value="#eab308" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>বর্ডারের স্বচ্ছতা (Opacity) <span class="val" id="vs4BOp">100%</span></label><input type="range" id="s4BOp" min="0" max="100" value="100" oninput="updateCard()" /></div>
+      <div class="grid-4">
+        <div class="form-group"><label>Top <span class="val" id="vs4BT">0</span></label><input type="range" id="s4BT" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Bottom <span class="val" id="vs4BB">0</span></label><input type="range" id="s4BB" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Left <span class="val" id="vs4BL">0</span></label><input type="range" id="s4BL" min="0" max="15" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>Right <span class="val" id="vs4BR">0</span></label><input type="range" id="s4BR" min="0" max="15" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 3: Fonts (Global + Per-Section B/I/U, Stroke, Opacity) & Pattern/PNG -->
+  <div class="panel" id="panel2">
+    <div class="sec-card">
+      <div class="sec-title">সম্পূর্ণ পেজ ও কার্ডের মূল বাংলা ফন্ট</div>
+      <select id="globalFontSelect" onchange="applyGlobalFont()">
+        <option value="'Kalpurush', sans-serif" selected>Kalpurush (কালপুরুষ)</option>
+        <option value="'Hind Siliguri', sans-serif">Hind Siliguri (হিন্দ শিলিগুড়ি)</option>
+        <option value="'Noto Serif Bengali', serif">Noto Serif (পত্রিকা স্টাইল)</option>
+        <option value="'Noto Sans Bengali', sans-serif">Noto Sans (ক্লিন নিউজ)</option>
+        <option value="'Anek Bangla', sans-serif">Anek Bangla (মডার্ন হেডলাইন)</option>
+        <option value="'Baloo Da 2', sans-serif">Baloo Da 2 (মডার্ন বোল্ড)</option>
+        <option value="'Mina', sans-serif">Mina (বোল্ড হেডলাইন)</option>
+        <option value="'Tiro Bangla', serif">Tiro Bangla (ক্লাসিক নিউজ)</option>
+        <option value="'Galada', cursive">Galada (স্টাইলিশ)</option>
+        <option value="'Atma', cursive">Atma (সফট ডিজাইন)</option>
+      </select>
+    </div>
+
+    <!-- 1. Headline Font Controls -->
+    <div class="sec-card">
+      <div class="sec-title">১. শিরোনাম ফন্ট ও স্টাইল</div>
+      <div class="form-group">
+        <select id="fHeadFont" onchange="updateCard()">
+          <option value="'Kalpurush', sans-serif" selected>Kalpurush</option>
+          <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+          <option value="'Noto Serif Bengali', serif">Noto Serif</option>
+          <option value="'Noto Sans Bengali', sans-serif">Noto Sans</option>
+          <option value="'Anek Bangla', sans-serif">Anek Bangla</option>
+          <option value="'Baloo Da 2', sans-serif">Baloo Da 2</option>
+          <option value="'Mina', sans-serif">Mina</option>
+          <option value="'Tiro Bangla', serif">Tiro Bangla</option>
+          <option value="'Galada', cursive">Galada</option>
+          <option value="'Atma', cursive">Atma</option>
+        </select>
+      </div>
+      <div class="style-toggles">
+        <button type="button" class="toggle-btn active" id="btnHeadB" onclick="toggleStyle('btnHeadB')">B (Bold)</button>
+        <button type="button" class="toggle-btn" id="btnHeadI" onclick="toggleStyle('btnHeadI')">I (Italic)</button>
+        <button type="button" class="toggle-btn" id="btnHeadU" onclick="toggleStyle('btnHeadU')">U (Underline)</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>লেখার রং</label><input type="color" id="colHead" value="#ffffff" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্টোক রং</label><input type="color" id="colHeadStroke" value="#000000" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্টোক (px) <span class="val" id="vHeadStroke">0</span></label><input type="range" id="headStroke" min="0" max="5" step="0.5" value="0" oninput="updateCard()" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>ফন্ট সাইজ <span class="val" id="vHeadSize">18px</span></label><input type="range" id="headSize" min="11" max="42" value="18" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্বচ্ছতা <span class="val" id="vHeadOp">100%</span></label><input type="range" id="headOp" min="10" max="100" value="100" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 2. Date Badge Font Controls -->
+    <div class="sec-card">
+      <div class="sec-title">২. তারিখ (ডেট) ফন্ট ও ব্যাজ কালার</div>
+      <div class="form-group">
+        <select id="fDateFont" onchange="updateCard()">
+          <option value="'Kalpurush', sans-serif" selected>Kalpurush</option>
+          <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+          <option value="'Noto Serif Bengali', serif">Noto Serif</option>
+          <option value="'Noto Sans Bengali', sans-serif">Noto Sans</option>
+          <option value="'Anek Bangla', sans-serif">Anek Bangla</option>
+          <option value="'Baloo Da 2', sans-serif">Baloo Da 2</option>
+          <option value="'Mina', sans-serif">Mina</option>
+          <option value="'Tiro Bangla', serif">Tiro Bangla</option>
+          <option value="'Galada', cursive">Galada</option>
+          <option value="'Atma', cursive">Atma</option>
+        </select>
+      </div>
+      <div class="style-toggles">
+        <button type="button" class="toggle-btn active" id="btnDateB" onclick="toggleStyle('btnDateB')">B</button>
+        <button type="button" class="toggle-btn" id="btnDateI" onclick="toggleStyle('btnDateI')">I</button>
+        <button type="button" class="toggle-btn" id="btnDateU" onclick="toggleStyle('btnDateU')">U</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>ব্যাজ রং</label><input type="color" id="colDate" value="#eab308" oninput="updateCard()" /></div>
+        <div class="form-group"><label>লেখার রং</label><input type="color" id="colDateText" value="#111827" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্টোক (px) <span class="val" id="vDateStroke">0</span></label><input type="range" id="dateStroke" min="0" max="3" step="0.5" value="0" oninput="updateCard()" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>ফন্ট সাইজ <span class="val" id="vDateSize">11px</span></label><input type="range" id="dateSize" min="8" max="22" value="11" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্বচ্ছতা <span class="val" id="vDateOp">100%</span></label><input type="range" id="dateOp" min="10" max="100" value="100" oninput="updateCard()" /></div>
+      </div>
+    </div>
+    <!-- 3. Social Bar Font Controls -->
+    <div class="sec-card">
+      <div class="sec-title">৩. সোশ্যাল বার ফন্ট ও স্টাইল</div>
+      <div class="form-group">
+        <select id="fSocFont" onchange="updateCard()">
+          <option value="'Kalpurush', sans-serif" selected>Kalpurush</option>
+          <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+          <option value="'Noto Serif Bengali', serif">Noto Serif</option>
+          <option value="'Noto Sans Bengali', sans-serif">Noto Sans</option>
+          <option value="'Anek Bangla', sans-serif">Anek Bangla</option>
+          <option value="'Baloo Da 2', sans-serif">Baloo Da 2</option>
+          <option value="'Mina', sans-serif">Mina</option>
+          <option value="'Tiro Bangla', serif">Tiro Bangla</option>
+          <option value="'Galada', cursive">Galada</option>
+          <option value="'Atma', cursive">Atma</option>
+        </select>
+      </div>
+      <div class="style-toggles">
+        <button type="button" class="toggle-btn active" id="btnSocB" onclick="toggleStyle('btnSocB')">B</button>
+        <button type="button" class="toggle-btn" id="btnSocI" onclick="toggleStyle('btnSocI')">I</button>
+        <button type="button" class="toggle-btn" id="btnSocU" onclick="toggleStyle('btnSocU')">U</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>লেখার রং</label><input type="color" id="s3TCol" value="#ffffff" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্টোক রং</label><input type="color" id="colSocStroke" value="#000000" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্টোক (px) <span class="val" id="vSocStroke">0</span></label><input type="range" id="socStroke" min="0" max="3" step="0.5" value="0" oninput="updateCard()" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>ফন্ট সাইজ <span class="val" id="vSocSize">9px</span></label><input type="range" id="socSize" min="6" max="16" step="0.5" value="9" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্বচ্ছতা <span class="val" id="vSocOp">100%</span></label><input type="range" id="socOp" min="10" max="100" value="100" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 4. Footer Text Font Controls -->
+    <div class="sec-card">
+      <div class="sec-title">৪. ফুটার / বিজ্ঞাপন লেখার ফন্ট</div>
+      <div class="style-toggles">
+        <button type="button" class="toggle-btn active" id="btnAdB" onclick="toggleStyle('btnAdB')">B</button>
+        <button type="button" class="toggle-btn" id="btnAdI" onclick="toggleStyle('btnAdI')">I</button>
+        <button type="button" class="toggle-btn" id="btnAdU" onclick="toggleStyle('btnAdU')">U</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>লেখার রং</label><input type="color" id="colAdText" value="#1e293b" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ফন্ট সাইজ <span class="val" id="vAdTextSize">11px</span></label><input type="range" id="adTextSize" min="8" max="22" value="11" oninput="updateCard()" /></div>
+        <div class="form-group"><label>স্বচ্ছতা <span class="val" id="vAdTextOp">100%</span></label><input type="range" id="adTextOp" min="10" max="100" value="100" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 5. Headline Background Pattern + Custom PNG Image with Zoom & Move -->
+    <div class="sec-card">
+      <div class="sec-title">৫. শিরোনামের পেছনে প্যাটার্ন ও নিজস্ব PNG ছবি (জুম ও মুভ)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>বিল্ট-ইন প্যাটার্ন</label>
+          <select id="patternSelect" onchange="updateCard()">
+            <option value="none">কোনো প্যাটার্ন নেই</option>
+            <option value="dots" selected>ডটস প্যাটার্ন (Dots)</option>
+            <option value="grid">গ্রিড বক্স (Grid)</option>
+            <option value="diagonal">তির্যক লাইন (Stripes)</option>
+            <option value="plus">প্লাস টেক্সচার (Cross)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>প্যাটার্ন স্বচ্ছতা <span class="val" id="vPatOp">15%</span></label><input type="range" id="patOp" min="0" max="80" value="15" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>প্যাটার্ন ছোট-বড় <span class="val" id="vPatSize">20px</span></label><input type="range" id="patSize" min="8" max="60" value="20" oninput="updateCard()" /></div>
+      
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="form-group">
+          <label>পেছনে PNG/ছবি দিন</label>
+          <div class="file-box">🖼️ PNG/ছবি বাছাই<input type="file" accept="image/*" onchange="loadImage(event, 'customBgImgLayer', '')" /></div>
+        </div>
+        <div class="form-group">
+          <label>PNG স্বচ্ছতা <span class="val" id="vBgImgOp">30%</span></label>
+          <input type="range" id="bgImgOp" min="0" max="100" value="30" oninput="updateCard()" />
+        </div>
+        <div class="form-group">
+          <label>PNG জুম ইন/আউট <span class="val" id="vBgImgZoom">100%</span></label>
+          <input type="range" id="bgImgZoom" min="30" max="300" value="100" oninput="updateCard()" />
+        </div>
+        <div class="form-group">
+          <label>PNG ডানে-বামে <span class="val" id="vBgImgX">0px</span></label>
+          <input type="range" id="bgImgX" min="-150" max="150" value="0" oninput="updateCard()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>PNG উপরে-নিচে <span class="val" id="vBgImgY">0px</span></label>
+        <input type="range" id="bgImgY" min="-150" max="150" value="0" oninput="updateCard()" />
+      </div>
+      <button type="button" class="btn btn-dark" style="width:100%; justify-content:center;" onclick="clearCustomBgImg()">🗑️ পেছনের PNG ছবি মুছুন</button>
+    </div>
+  </div>
+  <!-- TAB 4: Section Sizing, Zoom & Move -->
+  <div class="panel" id="panel3">
+    <div class="form-group">
+      <label>ফটোকার্ড পিক্সেল ফরম্যাট</label>
+      <select id="cardRatio" onchange="updateCard()">
+        <option value="1 / 1" selected>১০৮০ × ১০৮০ (স্কয়ার পোস্ট)</option>
+        <option value="4 / 5">১০৮০ × ১৩৫০ (পোর্ট্রেট ৪:৫)</option>
+        <option value="1200 / 630">১২০০ × ৬৩০ (ফেসবুক থাম্বনেইল)</option>
+        <option value="9 / 16">১০৮০ × ১৯২০ (স্টোরি / রিলস)</option>
+      </select>
+    </div>
+
+    <!-- 1. Topic Image Section Size & Move -->
+    <div class="sec-card">
+      <div class="sec-title">১. টপিক ছবি সেকশন (উচ্চতা, জুম ও মুভ)</div>
+      <div class="grid-2">
+        <div class="form-group"><label>সেকশন উচ্চতা <span class="val" id="vTopicH">54%</span></label><input type="range" id="topicH" min="20" max="78" value="54" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ছবি জুম ইন/আউট <span class="val" id="vTopicZoom">100%</span></label><input type="range" id="topicZoom" min="50" max="250" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ছবি ডানে-বামে <span class="val" id="vTopicX">0px</span></label><input type="range" id="topicX" min="-180" max="180" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ছবি উপরে-নিচে <span class="val" id="vTopicY">0px</span></label><input type="range" id="topicY" min="-180" max="180" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 2. Floating Date Badge & Headline Position -->
+    <div class="sec-card">
+      <div class="sec-title">২. ভাসমান তারিখ ব্যাজ ও শিরোনাম অবস্থান (Move)</div>
+      <div class="grid-2">
+        <div class="form-group"><label>তারিখ চওড়া <span class="val" id="vDatePadX">14px</span></label><input type="range" id="datePadX" min="6" max="50" value="14" oninput="updateCard()" /></div>
+        <div class="form-group"><label>তারিখ উপরে-নিচে <span class="val" id="vDateY">12px</span></label><input type="range" id="dateY" min="-160" max="140" value="12" oninput="updateCard()" /></div>
+        <div class="form-group"><label>তারিখ ডানে-বামে <span class="val" id="vDateX">0px</span></label><input type="range" id="dateX" min="-130" max="130" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>শিরোনাম উপরে-নিচে <span class="val" id="vHeadY">0px</span></label><input type="range" id="headY" min="-60" max="60" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 3. Social Bar Size & Move -->
+    <div class="sec-card">
+      <div class="sec-title">৩. সোশ্যাল বার সেকশন (উচ্চতা, প্রস্থ ও মুভ)</div>
+      <div class="grid-2">
+        <div class="form-group"><label>বার উচ্চতা (px) <span class="val" id="vSocH">25px</span></label><input type="range" id="socH" min="18" max="65" value="25" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বার প্রস্থ (%) <span class="val" id="vSocW">100%</span></label><input type="range" id="socW" min="50" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>উপরে-নিচে মুভ <span class="val" id="vSocY">0px</span></label><input type="range" id="socY" min="-50" max="50" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ডানে-বামে মুভ <span class="val" id="vSocX">0px</span></label><input type="range" id="socX" min="-80" max="80" value="0" oninput="updateCard()" /></div>
+      </div>
+    </div>
+
+    <!-- 4. Footer / Ad Section (Zoom In/Out & Move) & Logo -->
+    <div class="sec-card">
+      <div class="sec-title">৪. বিজ্ঞাপন ব্যানার (জুম ও মুভ) এবং চ্যানেল লোগো</div>
+      <div class="grid-2">
+        <div class="form-group"><label>বিজ্ঞাপন উচ্চতা <span class="val" id="vAdH">12%</span></label><input type="range" id="adH" min="0" max="28" value="12" oninput="updateCard()" /></div>
+        <div class="form-group"><label>বিজ্ঞাপন প্রস্থ (%) <span class="val" id="vAdW">100%</span></label><input type="range" id="adW" min="50" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যানার জুম ইন/আউট <span class="val" id="vAdZoom">100%</span></label><input type="range" id="adZoom" min="50" max="250" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যানার ডানে-বামে <span class="val" id="vAdX">0px</span></label><input type="range" id="adX" min="-120" max="120" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>ব্যানার উপরে-নিচে <span class="val" id="vAdY">0px</span></label><input type="range" id="adY" min="-60" max="60" value="0" oninput="updateCard()" /></div>
+        <div class="form-group"><label>লোগো সাইজ <span class="val" id="vLogoSize">56px</span></label><input type="range" id="logoSize" min="20" max="160" value="56" oninput="updateCard()" /></div>
+        <div class="form-group"><label>লোগো স্বচ্ছতা <span class="val" id="vLogoOp">100%</span></label><input type="range" id="logoOp" min="10" max="100" value="100" oninput="updateCard()" /></div>
+        <div class="form-group"><label>লোগো ডানে-বামে <span class="val" id="vLogoX">10px</span></label><input type="range" id="logoX" min="0" max="300" value="10" oninput="updateCard()" /></div>
+      </div>
+      <div class="form-group"><label>লোগো উপরে-নিচে <span class="val" id="vLogoY">10px</span></label><input type="range" id="logoY" min="0" max="300" value="10" oninput="updateCard()" /></div>
+    </div>
+  </div>
+
+  <!-- Crop Modal -->
+  <div class="modal" id="cropModal">
+    <div class="modal-tip">ছবিটি ক্রপ (Crop) করার অনুপাত বেছে নিন:</div>
+    <canvas id="cropCanvas"></canvas>
+    <div class="modal-actions">
+      <button class="btn btn-amber" onclick="applyCropRatio(1)">১:১ স্কয়ার</button>
+      <button class="btn btn-amber" onclick="applyCropRatio(16/9)">১৬:৯ ওয়াইড</button>
+      <button class="btn btn-amber" onclick="applyCropRatio(4/3)">৪:৩ ফ্রেম</button>
+      <button class="btn btn-green" onclick="confirmCrop()">✔ ক্রপ সেভ করুন</button>
+      <button class="btn btn-dark" onclick="closeCropModal()">বাতিল</button>
+    </div>
+  </div>
+
+  <!-- Download Modal -->
+  <div class="modal" id="downloadModal">
+    <div class="modal-tip">ফটোকার্ড তৈরি হয়েছে! গ্যালারিতে সেভ করতে নিচের বাটনে চাপুন অথবা ছবির উপর চেপে ধরে "Save Image" দিন:</div>
+    <div class="modal-img-wrap"><img id="generatedImage" src="" alt="" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-blue" onclick="shareOrSaveImage()">📤 গ্যালারি / শেয়ার সেভ</button>
+      <a id="directDownloadBtn" download="narayanganj-pulse-card.png" class="btn btn-green" style="text-decoration:none;">⬇ ফাইল ডাউনলোড</a>
+      <button class="btn btn-dark" onclick="closeModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+  <script>
+    let historyStack = [], historyStep = -1;
+    const DEFAULT_KEY = 'ngp_photocard_pro_default_v2';
+    let rawTopicDataUrl = '', croppedDataUrl = '', lastGeneratedBlob = null;
+
+    function hexToRgba(hex, op) {
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      return `rgba(${r},${g},${b},${op/100})`;
+    }
+
+    function switchTab(idx) {
+      document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+      document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+    }
+
+    function toggleStyle(btnId) {
+      document.getElementById(btnId).classList.toggle('active');
+      updateCard();
+    }
+
+    function applyGlobalFont() {
+      const gf = document.getElementById('globalFontSelect').value;
+      document.body.style.fontFamily = gf;
+      document.getElementById('fHeadFont').value = gf;
+      document.getElementById('fDateFont').value = gf;
+      document.getElementById('fSocFont').value = gf;
+      updateCard();
+    }
+
+    function loadImage(e, imgId, phId) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = document.getElementById(imgId);
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        if (phId && phId !== 'logoContainer' && phId !== 'adTextOverlay' && document.getElementById(phId)) {
+          document.getElementById(phId).style.display = 'none';
+        }
+        if (imgId === 'adImg') document.getElementById('adTextOverlay').style.display = 'none';
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomBgImg() {
+      const img = document.getElementById('customBgImgLayer');
+      img.src = '';
+      img.style.display = 'none';
+      saveState();
+    }
+
+    function loadTopicWithCropOption(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        rawTopicDataUrl = ev.target.result;
+        const img = document.getElementById('topicImg');
+        img.src = rawTopicDataUrl;
+        img.style.display = 'block';
+        document.getElementById('topicPlaceholder').style.display = 'none';
+        document.getElementById('cropTriggerBox').style.display = 'block';
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openCropModal() {
+      if (!rawTopicDataUrl) return;
+      document.getElementById('cropModal').classList.add('active');
+      applyCropRatio(16/9);
+    }
+
+    function applyCropRatio(targetRatio) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('cropCanvas');
+        const ctx = canvas.getContext('2d');
+        let sw = img.width, sh = img.height, sx = 0, sy = 0;
+        if (sw / sh > targetRatio) {
+          sw = sh * targetRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = sw / targetRatio;
+          sy = (img.height - sh) / 2;
+        }
+        canvas.width = sw;
+        canvas.height = sh;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        croppedDataUrl = canvas.toDataURL('image/png');
+      };
+      img.src = rawTopicDataUrl;
+    }
+
+    function confirmCrop() {
+      if (croppedDataUrl) {
+        document.getElementById('topicImg').src = croppedDataUrl;
+        saveState();
+      }
+      closeCropModal();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.remove('active');
+    }
+
+    function applyPattern(type, size, op) {
+      const layer = document.getElementById('patternLayer');
+      layer.style.opacity = op / 100;
+      layer.style.backgroundSize = `${size}px ${size}px`;
+      layer.style.backgroundPosition = '0 0';
+      if (type === 'none') layer.style.backgroundImage = 'none';
+      else if (type === 'dots') layer.style.backgroundImage = 'radial-gradient(#ffffff 1.5px, transparent 1.5px)';
+      else if (type === 'grid') layer.style.backgroundImage = 'linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)';
+      else if (type === 'diagonal') layer.style.backgroundImage = 'repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0, rgba(255,255,255,0.35) 1px, transparent 0, transparent 50%)';
+      else if (type === 'plus') {
+        layer.style.backgroundImage = 'radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px), radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)';
+        layer.style.backgroundPosition = `0 0, ${size/2}px ${size/2}px`;
+      }
+    }
+    function updateCard(skipHistory = false) {
+      document.getElementById('dateBadge').textContent = document.getElementById('inDate').value;
+      document.getElementById('headlineText').textContent = document.getElementById('inHeadline').value;
+      document.getElementById('socialLeft').textContent = document.getElementById('inSocLeft').value;
+      document.getElementById('socialMid').textContent = document.getElementById('inSocMid').value;
+      document.getElementById('socialRight').textContent = document.getElementById('inSocRight').value;
+      document.getElementById('adTextOverlay').textContent = document.getElementById('inAdText').value;
+
+      // Section 1: Topic Image Borders & Background
+      const sec1 = document.getElementById('topicSection');
+      const s1Op = document.getElementById('s1Op').value, s1BOp = document.getElementById('s1BOp').value;
+      const s1BColRgba = hexToRgba(document.getElementById('s1BCol').value, s1BOp);
+      sec1.style.backgroundColor = hexToRgba(document.getElementById('s1Bg').value, s1Op);
+      sec1.style.borderTop = `${document.getElementById('s1BT').value}px solid ${s1BColRgba}`;
+      sec1.style.borderBottom = `${document.getElementById('s1BB').value}px solid ${s1BColRgba}`;
+      sec1.style.borderLeft = `${document.getElementById('s1BL').value}px solid ${s1BColRgba}`;
+      sec1.style.borderRight = `${document.getElementById('s1BR').value}px solid ${s1BColRgba}`;
+      document.getElementById('vs1Op').textContent = s1Op+'%'; document.getElementById('vs1BOp').textContent = s1BOp+'%';
+      ['T','B','L','R'].forEach(d => document.getElementById('vs1B'+d).textContent = document.getElementById('s1B'+d).value);
+
+      // Section 2: Headline Borders & Background
+      const sec2 = document.getElementById('contentSection');
+      const s2Op = document.getElementById('s2Op').value, s2BOp = document.getElementById('s2BOp').value;
+      const s2BColRgba = hexToRgba(document.getElementById('s2BCol').value, s2BOp);
+      sec2.style.backgroundColor = hexToRgba(document.getElementById('s2Bg').value, s2Op);
+      sec2.style.borderTop = `${document.getElementById('s2BT').value}px solid ${s2BColRgba}`;
+      sec2.style.borderBottom = `${document.getElementById('s2BB').value}px solid ${s2BColRgba}`;
+      sec2.style.borderLeft = `${document.getElementById('s2BL').value}px solid ${s2BColRgba}`;
+      sec2.style.borderRight = `${document.getElementById('s2BR').value}px solid ${s2BColRgba}`;
+      document.getElementById('vs2Op').textContent = s2Op+'%'; document.getElementById('vs2BOp').textContent = s2BOp+'%';
+      ['T','B','L','R'].forEach(d => document.getElementById('vs2B'+d).textContent = document.getElementById('s2B'+d).value);
+
+      // Section 3: Social Bar Borders & Background
+      const sec3 = document.getElementById('socialBar');
+      const s3Op = document.getElementById('s3Op').value, s3BOp = document.getElementById('s3BOp').value;
+      const s3BColRgba = hexToRgba(document.getElementById('s3BCol').value, s3BOp);
+      sec3.style.backgroundColor = hexToRgba(document.getElementById('s3Bg').value, s3Op);
+      sec3.style.borderTop = `${document.getElementById('s3BT').value}px solid ${s3BColRgba}`;
+      sec3.style.borderBottom = `${document.getElementById('s3BB').value}px solid ${s3BColRgba}`;
+      sec3.style.borderLeft = `${document.getElementById('s3BL').value}px solid ${s3BColRgba}`;
+      sec3.style.borderRight = `${document.getElementById('s3BR').value}px solid ${s3BColRgba}`;
+      document.getElementById('vs3Op').textContent = s3Op+'%'; document.getElementById('vs3BOp').textContent = s3BOp+'%';
+      ['T','B','L','R'].forEach(d => document.getElementById('vs3B'+d).textContent = document.getElementById('s3B'+d).value);
+
+      // Section 4: Footer / Ad Borders & Background
+      const sec4 = document.getElementById('adSection');
+      const s4Op = document.getElementById('s4Op').value, s4BOp = document.getElementById('s4BOp').value;
+      const s4BColRgba = hexToRgba(document.getElementById('s4BCol').value, s4BOp);
+      sec4.style.backgroundColor = hexToRgba(document.getElementById('s4Bg').value, s4Op);
+      sec4.style.borderTop = `${document.getElementById('s4BT').value}px solid ${s4BColRgba}`;
+      sec4.style.borderBottom = `${document.getElementById('s4BB').value}px solid ${s4BColRgba}`;
+      sec4.style.borderLeft = `${document.getElementById('s4BL').value}px solid ${s4BColRgba}`;
+      sec4.style.borderRight = `${document.getElementById('s4BR').value}px solid ${s4BColRgba}`;
+      document.getElementById('vs4Op').textContent = s4Op+'%'; document.getElementById('vs4BOp').textContent = s4BOp+'%';
+      ['T','B','L','R'].forEach(d => document.getElementById('vs4B'+d).textContent = document.getElementById('s4B'+d).value);
+
+      // Fonts & Styles: Headline & Date
+      const hEl = document.getElementById('headlineText');
+      const hSize = document.getElementById('headSize').value, hOp = document.getElementById('headOp').value, hStroke = document.getElementById('headStroke').value;
+      hEl.style.fontFamily = document.getElementById('fHeadFont').value;
+      hEl.style.fontWeight = document.getElementById('btnHeadB').classList.contains('active') ? '700' : '400';
+      hEl.style.fontStyle = document.getElementById('btnHeadI').classList.contains('active') ? 'italic' : 'normal';
+      hEl.style.textDecoration = document.getElementById('btnHeadU').classList.contains('active') ? 'underline' : 'none';
+      hEl.style.color = document.getElementById('colHead').value;
+      hEl.style.fontSize = hSize+'px'; hEl.style.opacity = hOp/100;
+      hEl.style.webkitTextStroke = hStroke > 0 ? `${hStroke}px ${document.getElementById('colHeadStroke').value}` : '0px transparent';
+      document.getElementById('vHeadSize').textContent = hSize+'px'; document.getElementById('vHeadOp').textContent = hOp+'%'; document.getElementById('vHeadStroke').textContent = hStroke;
+
+      const dEl = document.getElementById('dateBadge');
+      const dSize = document.getElementById('dateSize').value, dOp = document.getElementById('dateOp').value, dStroke = document.getElementById('dateStroke').value;
+      dEl.style.fontFamily = document.getElementById('fDateFont').value;
+      dEl.style.fontWeight = document.getElementById('btnDateB').classList.contains('active') ? '700' : '400';
+      dEl.style.fontStyle = document.getElementById('btnDateI').classList.contains('active') ? 'italic' : 'normal';
+      dEl.style.textDecoration = document.getElementById('btnDateU').classList.contains('active') ? 'underline' : 'none';
+      dEl.style.background = document.getElementById('colDate').value; dEl.style.color = document.getElementById('colDateText').value;
+      dEl.style.fontSize = dSize+'px'; dEl.style.opacity = dOp/100;
+      dEl.style.webkitTextStroke = dStroke > 0 ? `${dStroke}px #000000` : '0px transparent';
+      document.getElementById('vDateSize').textContent = dSize+'px'; document.getElementById('vDateOp').textContent = dOp+'%'; document.getElementById('vDateStroke').textContent = dStroke;
+      // Fonts & Styles: Social Bar & Footer Text
+      const sSize = document.getElementById('socSize').value, sOp = document.getElementById('socOp').value, sStroke = document.getElementById('socStroke').value;
+      sec3.style.fontFamily = document.getElementById('fSocFont').value;
+      sec3.style.fontWeight = document.getElementById('btnSocB').classList.contains('active') ? '700' : '400';
+      sec3.style.fontStyle = document.getElementById('btnSocI').classList.contains('active') ? 'italic' : 'normal';
+      sec3.style.textDecoration = document.getElementById('btnSocU').classList.contains('active') ? 'underline' : 'none';
+      sec3.style.color = document.getElementById('s3TCol').value;
+      sec3.style.fontSize = sSize+'px'; sec3.style.opacity = sOp/100;
+      sec3.style.webkitTextStroke = sStroke > 0 ? `${sStroke}px ${document.getElementById('colSocStroke').value}` : '0px transparent';
+      document.getElementById('vSocSize').textContent = sSize+'px'; document.getElementById('vSocOp').textContent = sOp+'%'; document.getElementById('vSocStroke').textContent = sStroke;
+
+      const adTxtEl = document.getElementById('adTextOverlay');
+      const adTxtSize = document.getElementById('adTextSize').value, adTxtOp = document.getElementById('adTextOp').value;
+      adTxtEl.style.fontWeight = document.getElementById('btnAdB').classList.contains('active') ? '700' : '400';
+      adTxtEl.style.fontStyle = document.getElementById('btnAdI').classList.contains('active') ? 'italic' : 'normal';
+      adTxtEl.style.textDecoration = document.getElementById('btnAdU').classList.contains('active') ? 'underline' : 'none';
+      adTxtEl.style.color = document.getElementById('colAdText').value;
+      adTxtEl.style.fontSize = adTxtSize+'px'; adTxtEl.style.opacity = adTxtOp/100;
+      document.getElementById('vAdTextSize').textContent = adTxtSize+'px'; document.getElementById('vAdTextOp').textContent = adTxtOp+'%';
+
+      // Pattern & Custom PNG Background (with Zoom & Move)
+      const patOp = document.getElementById('patOp').value, patSize = document.getElementById('patSize').value;
+      applyPattern(document.getElementById('patternSelect').value, patSize, patOp);
+      document.getElementById('vPatOp').textContent = patOp+'%'; document.getElementById('vPatSize').textContent = patSize+'px';
+
+      const bgImgOp = document.getElementById('bgImgOp').value, bgImgZoom = document.getElementById('bgImgZoom').value;
+      const bgImgX = document.getElementById('bgImgX').value, bgImgY = document.getElementById('bgImgY').value;
+      const bgImgLayer = document.getElementById('customBgImgLayer');
+      bgImgLayer.style.opacity = bgImgOp/100;
+      bgImgLayer.style.transform = `scale(${bgImgZoom/100}) translate(${bgImgX}px,${bgImgY}px)`;
+      document.getElementById('vBgImgOp').textContent = bgImgOp+'%'; document.getElementById('vBgImgZoom').textContent = bgImgZoom+'%';
+      document.getElementById('vBgImgX').textContent = bgImgX+'px'; document.getElementById('vBgImgY').textContent = bgImgY+'px';
+
+      // Tab 4: Sizes, Zooms & Moves
+      document.getElementById('photocard').style.aspectRatio = document.getElementById('cardRatio').value;
+      const tH = document.getElementById('topicH').value, tZoom = document.getElementById('topicZoom').value, tX = document.getElementById('topicX').value, tY = document.getElementById('topicY').value;
+      sec1.style.height = tH+'%';
+      document.getElementById('topicImg').style.transform = `scale(${tZoom/100}) translate(${tX}px,${tY}px)`;
+      document.getElementById('vTopicH').textContent = tH+'%'; document.getElementById('vTopicZoom').textContent = tZoom+'%'; document.getElementById('vTopicX').textContent = tX+'px'; document.getElementById('vTopicY').textContent = tY+'px';
+
+      // Floating Date Badge Position (Anchored to Topic/Content junction, floats above ALL layers)
+      const dPadX = document.getElementById('datePadX').value, dY = parseFloat(document.getElementById('dateY').value), dX = parseFloat(document.getElementById('dateX').value), hY = document.getElementById('headY').value;
+      dEl.style.paddingLeft = dPadX+'px'; dEl.style.paddingRight = dPadX+'px';
+      dEl.style.top = `calc(${tH}% + ${dY}px)`;
+      dEl.style.left = `calc(50% + ${dX}px)`;
+      dEl.style.transform = `translate(-50%, -50%)`;
+      document.getElementById('headlineBox').style.transform = `translateY(${hY}px)`;
+      document.getElementById('vDatePadX').textContent = dPadX+'px'; document.getElementById('vDateY').textContent = dY+'px'; document.getElementById('vDateX').textContent = dX+'px'; document.getElementById('vHeadY').textContent = hY+'px';
+
+      const sH = document.getElementById('socH').value, sW = document.getElementById('socW').value, sY = document.getElementById('socY').value, sX = document.getElementById('socX').value;
+      sec3.style.height = sH+'px'; sec3.style.width = sW+'%'; sec3.style.transform = `translate(${sX}px,${sY}px)`;
+      document.getElementById('vSocH').textContent = sH+'px'; document.getElementById('vSocW').textContent = sW+'%'; document.getElementById('vSocY').textContent = sY+'px'; document.getElementById('vSocX').textContent = sX+'px';
+
+      // Ad Banner Zoom In/Out & X/Y Move
+      const aH = document.getElementById('adH').value, aW = document.getElementById('adW').value;
+      const adZoom = document.getElementById('adZoom').value, adX = document.getElementById('adX').value, adY = document.getElementById('adY').value;
+      sec4.style.height = aH+'%'; sec4.style.width = aW+'%'; sec4.style.display = aH == 0 ? 'none' : 'flex';
+      document.getElementById('adImg').style.transform = `scale(${adZoom/100}) translate(${adX}px,${adY}px)`;
+      document.getElementById('vAdH').textContent = aH+'%'; document.getElementById('vAdW').textContent = aW+'%';
+      document.getElementById('vAdZoom').textContent = adZoom+'%'; document.getElementById('vAdX').textContent = adX+'px'; document.getElementById('vAdY').textContent = adY+'px';
+
+      const lSize = document.getElementById('logoSize').value, lOp = document.getElementById('logoOp').value, lX = document.getElementById('logoX').value, lY = document.getElementById('logoY').value;
+      const logoBox = document.getElementById('logoContainer');
+      logoBox.style.width = lSize+'px'; logoBox.style.opacity = lOp/100; logoBox.style.right = lX+'px'; logoBox.style.top = lY+'px';
+      document.getElementById('vLogoSize').textContent = lSize+'px'; document.getElementById('vLogoOp').textContent = lOp+'%'; document.getElementById('vLogoX').textContent = lX+'px'; document.getElementById('vLogoY').textContent = lY+'px';
+
+      if (!skipHistory) saveState();
+    }
+
+    function getSnapshot() {
+      const inputs = {};
+      document.querySelectorAll('input, textarea, select').forEach(el => { if (el.id && el.type !== 'file') inputs[el.id] = el.value; });
+      inputs._toggles = {};
+      document.querySelectorAll('.toggle-btn').forEach(b => inputs._toggles[b.id] = b.classList.contains('active'));
+      inputs._logoSrc = document.getElementById('logoImg').src || '';
+      inputs._adSrc = document.getElementById('adImg').src || '';
+      inputs._bgImgSrc = document.getElementById('customBgImgLayer').src || '';
+      return JSON.stringify(inputs);
+    }
+
+    function applySnapshot(snap) {
+      const data = JSON.parse(snap);
+      Object.keys(data).forEach(id => { if (!id.startsWith('_') && document.getElementById(id)) document.getElementById(id).value = data[id]; });
+      if (data._toggles) Object.keys(data._toggles).forEach(id => { if (document.getElementById(id)) document.getElementById(id).classList.toggle('active', data._toggles[id]); });
+      if (data._logoSrc && data._logoSrc.startsWith('data:')) { const l = document.getElementById('logoImg'); l.src = data._logoSrc; l.style.display = 'block'; }
+      if (data._adSrc && data._adSrc.startsWith('data:')) { const a = document.getElementById('adImg'); a.src = data._adSrc; a.style.display = 'block'; document.getElementById('adTextOverlay').style.display = 'none'; }
+      if (data._bgImgSrc && data._bgImgSrc.startsWith('data:')) { const bg = document.getElementById('customBgImgLayer'); bg.src = data._bgImgSrc; bg.style.display = 'block'; }
+      updateCard(true);
+    }
+
+    function saveAsDefault() {
+      try { localStorage.setItem(DEFAULT_KEY, getSnapshot()); alert('✅ বর্তমান ডিজাইন, লোগো, ফন্ট ও কালার ডিফল্ট হিসেবে সেভ হয়েছে!'); }
+      catch (e) { const d = JSON.parse(getSnapshot()); delete d._logoSrc; delete d._adSrc; delete d._bgImgSrc; localStorage.setItem(DEFAULT_KEY, JSON.stringify(d)); alert('✅ সেটিংস ডিফল্ট হিসেবে সেভ হয়েছে!'); }
+    }
+    function loadDefault() { const s = localStorage.getItem(DEFAULT_KEY); if (s) applySnapshot(s); else alert('ℹ️ এখনো কোনো ডিফল্ট সেটিং সেভ করা হয়নি।'); }
+    function saveState() { const s = getSnapshot(); if (historyStep >= 0 && historyStack[historyStep] === s) return; historyStack = historyStack.slice(0, historyStep + 1); historyStack.push(s); historyStep++; }
+    function undo() { if (historyStep > 0) { historyStep--; applySnapshot(historyStack[historyStep]); } }
+    function redo() { if (historyStep < historyStack.length - 1) { historyStep++; applySnapshot(historyStack[historyStep]); } }
+    function drawSectionBorders(ctx, x, y, w, h, prefix, scale) {
+      const col = hexToRgba(document.getElementById(prefix + 'BCol').value, document.getElementById(prefix + 'BOp').value);
+      const t = parseFloat(document.getElementById(prefix + 'BT').value) * scale;
+      const b = parseFloat(document.getElementById(prefix + 'BB').value) * scale;
+      const l = parseFloat(document.getElementById(prefix + 'BL').value) * scale;
+      const r = parseFloat(document.getElementById(prefix + 'BR').value) * scale;
+      ctx.fillStyle = col;
+      if (t > 0) ctx.fillRect(x, y, w, t);
+      if (b > 0) ctx.fillRect(x, y + h - b, w, b);
+      if (l > 0) ctx.fillRect(x, y, l, h);
+      if (r > 0) ctx.fillRect(x + w - r, y, r, h);
+    }
+
+    function downloadCard() {
+      const card = document.getElementById('photocard');
+      const ratioVal = document.getElementById('cardRatio').value;
+      let W = 1080, H = 1080;
+      if (ratioVal === '4 / 5') { W = 1080; H = 1350; }
+      else if (ratioVal === '1200 / 630') { W = 1200; H = 630; }
+      else if (ratioVal === '9 / 16') { W = 1080; H = 1920; }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const scale = W / card.offsetWidth;
+
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
+      const tHPercent = parseFloat(document.getElementById('topicH').value) / 100;
+      const aHPercent = parseFloat(document.getElementById('adH').value) / 100;
+      const socH = parseFloat(document.getElementById('socH').value) * scale;
+      const topicH = H * tHPercent, adH = H * aHPercent, contentH = H - topicH - socH - adH;
+
+      // 1. Topic Section
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, topicH); ctx.clip();
+      ctx.fillStyle = hexToRgba(document.getElementById('s1Bg').value, document.getElementById('s1Op').value);
+      ctx.fillRect(0, 0, W, topicH);
+      const topicImg = document.getElementById('topicImg');
+      if (topicImg && topicImg.src && topicImg.style.display !== 'none' && topicImg.complete) {
+        const zoom = parseFloat(document.getElementById('topicZoom').value) / 100;
+        const tx = parseFloat(document.getElementById('topicX').value) * scale;
+        const ty = parseFloat(document.getElementById('topicY').value) * scale;
+        const imgRatio = topicImg.naturalWidth / topicImg.naturalHeight, boxRatio = W / topicH;
+        let dw = W, dh = topicH;
+        if (imgRatio > boxRatio) dw = topicH * imgRatio; else dh = W / imgRatio;
+        ctx.translate(W/2 + tx, topicH/2 + ty); ctx.scale(zoom, zoom);
+        ctx.drawImage(topicImg, -dw/2, -dh/2, dw, dh);
+      }
+      ctx.restore();
+      drawSectionBorders(ctx, 0, 0, W, topicH, 's1', scale);
+
+      // 2. Headline Section (Background + Pattern + Custom PNG with Zoom & Move)
+      const contentY = topicH;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, contentY, W, contentH); ctx.clip();
+      ctx.fillStyle = hexToRgba(document.getElementById('s2Bg').value, document.getElementById('s2Op').value);
+      ctx.fillRect(0, contentY, W, contentH);
+
+      const patType = document.getElementById('patternSelect').value, patOp = parseFloat(document.getElementById('patOp').value) / 100, patSize = parseFloat(document.getElementById('patSize').value) * scale;
+      if (patType !== 'none' && patOp > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${patOp})`; ctx.strokeStyle = `rgba(255,255,255,${patOp})`; ctx.lineWidth = 1.5 * scale;
+        for (let px = 0; px < W; px += patSize) {
+          for (let py = contentY; py < contentY + contentH; py += patSize) {
+            if (patType === 'dots') { ctx.beginPath(); ctx.arc(px + patSize/2, py + patSize/2, 1.5*scale, 0, Math.PI*2); ctx.fill(); }
+            else if (patType === 'grid') { ctx.strokeRect(px, py, patSize, patSize); }
+            else if (patType === 'diagonal') { ctx.beginPath(); ctx.moveTo(px, py+patSize); ctx.lineTo(px+patSize, py); ctx.stroke(); }
+            else if (patType === 'plus') { ctx.beginPath(); ctx.moveTo(px+patSize/2-4*scale, py+patSize/2); ctx.lineTo(px+patSize/2+4*scale, py+patSize/2); ctx.moveTo(px+patSize/2, py+patSize/2-4*scale); ctx.lineTo(px+patSize/2, py+patSize/2+4*scale); ctx.stroke(); }
+          }
+        }
+      }
+
+      const bgImg = document.getElementById('customBgImgLayer');
+      if (bgImg && bgImg.src && bgImg.style.display !== 'none' && bgImg.complete) {
+        ctx.save();
+        ctx.globalAlpha = parseFloat(document.getElementById('bgImgOp').value) / 100;
+        const bZoom = parseFloat(document.getElementById('bgImgZoom').value) / 100;
+        const bx = parseFloat(document.getElementById('bgImgX').value) * scale;
+        const by = parseFloat(document.getElementById('bgImgY').value) * scale;
+        const bRatio = bgImg.naturalWidth / bgImg.naturalHeight, boxR = W / contentH;
+        let bw = W, bh = contentH;
+        if (bRatio > boxR) bh = W / bRatio; else bw = contentH * bRatio;
+        ctx.translate(W/2 + bx, contentY + contentH/2 + by);
+        ctx.scale(bZoom, bZoom);
+        ctx.drawImage(bgImg, -bw/2, -bh/2, bw, bh);
+        ctx.restore();
+      }
+      ctx.restore();
+      drawSectionBorders(ctx, 0, contentY, W, contentH, 's2', scale);
+
+      // 3. Headline Text
+      const hFont = document.getElementById('fHeadFont').value;
+      const hWeight = document.getElementById('btnHeadB').classList.contains('active') ? '700' : '400';
+      const hStyle = document.getElementById('btnHeadI').classList.contains('active') ? 'italic' : 'normal';
+      const hUnder = document.getElementById('btnHeadU').classList.contains('active');
+      const headText = document.getElementById('inHeadline').value;
+      const hFontSize = parseFloat(document.getElementById('headSize').value) * scale;
+      const hStroke = parseFloat(document.getElementById('headStroke').value) * scale;
+      const hYOffset = parseFloat(document.getElementById('headY').value) * scale;
+
+      ctx.save();
+      ctx.globalAlpha = parseFloat(document.getElementById('headOp').value) / 100;
+      ctx.font = `${hStyle} ${hWeight} ${hFontSize}px ${hFont}`;
+      ctx.fillStyle = document.getElementById('colHead').value;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const maxLineW = W - 36 * scale, words = headText.split(/\s+/); let lines = [], cur = '';
+      for (let w of words) { let t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxLineW && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+      const lh = hFontSize * 1.32, startY = contentY + (contentH - lines.length*lh)/2 + lh/2 + 8*scale + hYOffset;
+      lines.forEach((l, i) => {
+        const ly = startY + i*lh;
+        if (hStroke > 0) { ctx.strokeStyle = document.getElementById('colHeadStroke').value; ctx.lineWidth = hStroke; ctx.strokeText(l, W/2, ly); }
+        ctx.fillText(l, W/2, ly);
+        if (hUnder) {
+          const lw = ctx.measureText(l).width;
+          ctx.fillRect(W/2 - lw/2, ly + hFontSize*0.52, lw, 2*scale);
+        }
+      });
+      ctx.restore();
+      // 4. Social Bar Section
+      const socW = W * (parseFloat(document.getElementById('socW').value) / 100);
+      const socX = (W - socW) / 2 + parseFloat(document.getElementById('socX').value) * scale;
+      const socY = contentY + contentH + parseFloat(document.getElementById('socY').value) * scale;
+      ctx.fillStyle = hexToRgba(document.getElementById('s3Bg').value, document.getElementById('s3Op').value);
+      ctx.fillRect(socX, socY, socW, socH);
+      drawSectionBorders(ctx, socX, socY, socW, socH, 's3', scale);
+
+      const sFont = document.getElementById('fSocFont').value;
+      const sWeight = document.getElementById('btnSocB').classList.contains('active') ? '700' : '400';
+      const sStyle = document.getElementById('btnSocI').classList.contains('active') ? 'italic' : 'normal';
+      const sFontSize = parseFloat(document.getElementById('socSize').value) * scale;
+      ctx.save();
+      ctx.globalAlpha = parseFloat(document.getElementById('socOp').value) / 100;
+      ctx.fillStyle = document.getElementById('s3TCol').value; ctx.textBaseline = 'middle';
+      ctx.font = `${sStyle} ${sWeight} ${sFontSize}px ${sFont}`;
+      ctx.textAlign = 'left'; ctx.fillText(document.getElementById('inSocLeft').value, socX + 10*scale, socY + socH/2);
+      ctx.textAlign = 'center'; ctx.fillText(document.getElementById('inSocMid').value, socX + socW/2, socY + socH/2);
+      ctx.textAlign = 'right'; ctx.fillText(document.getElementById('inSocRight').value, socX + socW - 10*scale, socY + socH/2);
+      ctx.restore();
+
+      // 5. Footer / Ad Section (with Zoom & X/Y Move)
+      if (adH > 0) {
+        const adW = W * (parseFloat(document.getElementById('adW').value) / 100);
+        const adX = (W - adW) / 2;
+        const adY = H - adH;
+        ctx.save(); ctx.beginPath(); ctx.rect(adX, adY, adW, adH); ctx.clip();
+        ctx.fillStyle = hexToRgba(document.getElementById('s4Bg').value, document.getElementById('s4Op').value);
+        ctx.fillRect(adX, adY, adW, adH);
+        const adImg = document.getElementById('adImg');
+        if (adImg && adImg.src && adImg.style.display !== 'none' && adImg.complete) {
+          const az = parseFloat(document.getElementById('adZoom').value) / 100;
+          const ax = parseFloat(document.getElementById('adX').value) * scale;
+          const ay = parseFloat(document.getElementById('adY').value) * scale;
+          ctx.translate(adX + adW/2 + ax, adY + adH/2 + ay); ctx.scale(az, az);
+          ctx.drawImage(adImg, -adW/2, -adH/2, adW, adH);
+        } else {
+          ctx.fillStyle = document.getElementById('colAdText').value;
+          ctx.font = `700 ${parseFloat(document.getElementById('adTextSize').value)*scale}px ${hFont}`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(document.getElementById('inAdText').value, adX + adW/2, adY + adH/2);
+        }
+        ctx.restore();
+        drawSectionBorders(ctx, adX, adY, adW, adH, 's4', scale);
+      }
+
+      // 6. Channel Logo
+      const logoImg = document.getElementById('logoImg');
+      if (logoImg && logoImg.src && logoImg.style.display !== 'none' && logoImg.complete) {
+        ctx.save();
+        const lW = parseFloat(document.getElementById('logoSize').value) * scale, lH = lW * (logoImg.naturalHeight / logoImg.naturalWidth);
+        ctx.globalAlpha = parseFloat(document.getElementById('logoOp').value) / 100;
+        ctx.drawImage(logoImg, W - parseFloat(document.getElementById('logoX').value)*scale - lW, parseFloat(document.getElementById('logoY').value)*scale, lW, lH);
+        ctx.restore();
+      }
+
+      // 7. Floating Date Badge (Rendered LAST so it stays on TOP of ALL sections)
+      const dFont = document.getElementById('fDateFont').value;
+      const dWeight = document.getElementById('btnDateB').classList.contains('active') ? '700' : '400';
+      const dStyle = document.getElementById('btnDateI').classList.contains('active') ? 'italic' : 'normal';
+      const dateText = document.getElementById('inDate').value;
+      const dFontSize = parseFloat(document.getElementById('dateSize').value) * scale;
+      const dPadX = parseFloat(document.getElementById('datePadX').value) * scale;
+      ctx.save();
+      ctx.globalAlpha = parseFloat(document.getElementById('dateOp').value) / 100;
+      ctx.font = `${dStyle} ${dWeight} ${dFontSize}px ${dFont}`;
+      const badgeW = ctx.measureText(dateText).width + dPadX * 2, badgeH = dFontSize + 8 * scale;
+      const badgeCenterX = (W / 2) + parseFloat(document.getElementById('dateX').value) * scale;
+      const badgeCenterY = topicH + parseFloat(document.getElementById('dateY').value) * scale;
+      const badgeX = badgeCenterX - (badgeW / 2);
+      const badgeY = badgeCenterY - (badgeH / 2);
+      ctx.fillStyle = document.getElementById('colDate').value;
+      ctx.beginPath(); ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5 * scale); ctx.fill();
+      ctx.fillStyle = document.getElementById('colDateText').value; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(dateText, badgeCenterX, badgeCenterY + scale);
+      ctx.restore();
+
+      // 8. Export Image
+      canvas.toBlob(function(blob) {
+        lastGeneratedBlob = blob;
+        const blobUrl = URL.createObjectURL(blob);
+        document.getElementById('generatedImage').src = blobUrl;
+        document.getElementById('directDownloadBtn').href = blobUrl;
+        document.getElementById('downloadModal').classList.add('active');
+
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = 'narayanganj-pulse-card-' + Date.now() + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }, 'image/png');
+    }
+
+    async function shareOrSaveImage() {
+      if (!lastGeneratedBlob) return;
+      const file = new File([lastGeneratedBlob], 'narayanganj-pulse-card.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'NGP Photocard' }); } catch (err) {}
+      } else {
+        document.getElementById('directDownloadBtn').click();
+      }
+    }
+
+    function closeModal() { document.getElementById('downloadModal').classList.remove('active'); }
+    window.onload = function() { const s = localStorage.getItem(DEFAULT_KEY); if (s) applySnapshot(s); else updateCard(); };
+  </script>
+</body>
+</html>
