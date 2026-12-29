@@ -1,0 +1,6 @@
+{
+  "appId": "com.narayanganjpulse.photocard",
+  "appName": "NGP Photocard",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
